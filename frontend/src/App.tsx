@@ -5,9 +5,9 @@ const SUPPLIER_ID = 1001;
 
 function App() {
   return (
-    <div className="app">
+    <main className="app">
       <BalanceOverview supplierId={SUPPLIER_ID} />
-    </div>
+    </main>
   );
 }
 

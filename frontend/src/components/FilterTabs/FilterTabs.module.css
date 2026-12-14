@@ -12,5 +12,13 @@
   font-size: 14px;
   font-family: var(--font-family);
   white-space: nowrap;
+  cursor: pointer;
+  padding: var(--spacing-xs) var(--spacing-md);
+}
+
+.tab.active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #ffffff;
 }
 

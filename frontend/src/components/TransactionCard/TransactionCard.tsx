@@ -14,7 +14,7 @@ export function TransactionCard({ transaction, onClick }: TransactionCardProps) 
   const isNegative = transaction.amount < 0;
 
   return (
-    <div className={styles.card} onClick={() => onClick(transaction)}>
+    <button type="button" className={styles.card} onClick={() => onClick(transaction)} aria-label={`View details for ${display.label}: ${transaction.reference || transaction.description}`}>
       <div className={styles.icon}>{display.icon}</div>
       <div className={styles.content}>
         <div className={styles.label}>{display.label}</div>
@@ -30,6 +30,6 @@ export function TransactionCard({ transaction, onClick }: TransactionCardProps) 
           {getStatusLabel(transaction.status)}
         </span>
       </div>
-    </div>
+    </button>
   );
 }

@@ -2,7 +2,7 @@ import type { TransactionEntry } from '../../types/transaction';
 import { formatCurrency } from '../BalanceOverview/balanceUtils';
 import { getTransactionDisplay, getStatusLabel, getStatusClass } from '../TransactionCard/transactionCardUtils';
 import styles from './TransactionDetails.module.css';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 type TransactionDetailsProps = {
   transaction: TransactionEntry;
@@ -13,7 +13,10 @@ export function TransactionDetails({ transaction, onClose }: TransactionDetailsP
   const display = getTransactionDisplay(transaction.type, transaction.status);
   const statusClass = getStatusClass(transaction.status);
 
+  const closeRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
+    closeRef.current?.focus();
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -23,10 +26,10 @@ export function TransactionDetails({ transaction, onClose }: TransactionDetailsP
 
   return (
     <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
+      <div className={styles.panel} role="dialog" aria-modal="true" aria-labelledby="transaction-details-title" onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
-          <p className={styles.title}>Transaction Details</p>
-          <span className={styles.closeBtn} onClick={onClose}>&times;</span>
+          <p className={styles.title} id="transaction-details-title">Transaction Details</p>
+          <button type="button" ref={closeRef} className={styles.closeBtn} onClick={onClose} aria-label="Close transaction details">&times;</button>
         </div>
 
         <div className={styles.body}>

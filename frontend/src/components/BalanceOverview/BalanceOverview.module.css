@@ -17,3 +17,16 @@
   font-size: 14px;
 }
 
+
+.loadMore {
+  align-self: center;
+  margin: var(--spacing-md) 0;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-family: var(--font-family);
+  cursor: pointer;
+}

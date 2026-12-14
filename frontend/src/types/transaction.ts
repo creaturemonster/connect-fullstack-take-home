@@ -26,6 +26,11 @@ export type TransactionEntry = {
 
 export type TransactionListResponse = {
   transactions: TransactionEntry[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  hasNext: boolean;
 };
 
 export type TransactionFilter = 'all' | 'sales' | 'balance_payments' | 'payouts' | 'other';

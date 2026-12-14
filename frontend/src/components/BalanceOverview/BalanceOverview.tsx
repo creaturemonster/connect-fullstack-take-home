@@ -14,10 +14,13 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
   const [filter, setFilter] = useState<TransactionFilter>('all');
   const [selectedTransaction, setSelectedTransaction] = useState<TransactionEntry | null>(null);
 
-  const { data, isLoading } = useTransactions(supplierId, filter);
+  const {
+    data, isLoading, isError, refetch,
+    hasNextPage, fetchNextPage, isFetchingNextPage,
+  } = useTransactions(supplierId, filter);
 
   const transactions = useMemo(
-    () => data?.transactions ?? [],
+    () => data?.pages.flatMap((page) => page.transactions) ?? [],
     [data],
   );
 
@@ -31,19 +34,41 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
 
   return (
     <div className={styles.container}>
-      <div className={styles.heading}>Balance Overview</div>
+      <h1 className={styles.heading}>Balance Overview</h1>
 
       <FilterTabs activeFilter={filter} onFilterChange={setFilter} />
 
       {isLoading && (
-        <div className={styles.state}>Loading transactions...</div>
+        <div className={styles.state} role="status" aria-live="polite">Loading transactions...</div>
       )}
 
-      {!isLoading && (
+      {isError && (
+        <div className={styles.state} role="alert">
+          <p>Transactions could not be loaded.</p>
+          <button type="button" onClick={() => refetch()}>Retry</button>
+        </div>
+      )}
+
+      {!isLoading && !isError && transactions.length === 0 && (
+        <div className={styles.state} role="status">No transactions match this filter.</div>
+      )}
+
+      {!isLoading && !isError && transactions.length > 0 && (
         <TransactionsList
           transactions={transactions}
           onTransactionClick={handleTransactionClick}
         />
+      )}
+
+      {!isLoading && !isError && hasNextPage && (
+        <button
+          type="button"
+          className={styles.loadMore}
+          onClick={() => fetchNextPage()}
+          disabled={isFetchingNextPage}
+        >
+          {isFetchingNextPage ? 'Loading...' : 'Load more'}
+        </button>
       )}
 
       {selectedTransaction && (

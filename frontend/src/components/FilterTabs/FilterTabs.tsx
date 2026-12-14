@@ -11,15 +11,18 @@ export function FilterTabs({ activeFilter, onFilterChange }: FilterTabsProps) {
   const items = getBalanceFilterItems();
 
   return (
-    <div className={styles.tabs}>
+    <div className={styles.tabs} role="tablist" aria-label="Filter transactions">
       {items.map((item) => (
-        <div
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeFilter === item.value}
           key={item.value}
           className={`${styles.tab} ${activeFilter === item.value ? styles.active : ''}`}
           onClick={() => onFilterChange(item.value)}
         >
           {item.label}
-        </div>
+        </button>
       ))}
     </div>
   );

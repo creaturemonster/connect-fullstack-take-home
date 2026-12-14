@@ -23,3 +23,5 @@ CREATE TABLE transactions (
 
 CREATE INDEX idx_transactions_supplier ON transactions(supplier_id);
 CREATE INDEX idx_transactions_fulfilment ON transactions(fulfilment_date DESC, id DESC);
+
+CREATE UNIQUE INDEX idx_transactions_source_type ON transactions(source_id, transaction_type);

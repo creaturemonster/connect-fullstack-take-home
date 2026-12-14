@@ -3,6 +3,8 @@ package com.challenge.transactions.service;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import com.challenge.transactions.domain.Transaction;
@@ -22,25 +24,43 @@ public class TransactionService {
         this.repository = repository;
     }
 
+    public static final int MAX_PAGE_SIZE = 10;
+
     public TransactionListResponse listTransactions(
             Long supplierId,
             TransactionType type,
             TransactionStatus status,
             LocalDate fromDate,
             LocalDate toDate) {
-        List<Transaction> results = repository.findTransactions(supplierId, type, status, fromDate, toDate);
-        List<TransactionEntryDto> dtos = results.stream()
+        return listTransactions(supplierId, type, status, fromDate, toDate, 0, MAX_PAGE_SIZE);
+    }
+
+    public TransactionListResponse listTransactions(
+            Long supplierId,
+            TransactionType type,
+            TransactionStatus status,
+            LocalDate fromDate,
+            LocalDate toDate,
+            int page,
+            int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = size < 1 ? MAX_PAGE_SIZE : Math.min(size, MAX_PAGE_SIZE);
+        Page<Transaction> results = repository.findTransactions(
+                supplierId, type, status, fromDate, toDate, PageRequest.of(safePage, safeSize));
+        List<TransactionEntryDto> dtos = results.getContent().stream()
                 .map(TransactionEntryDto::from)
                 .toList();
 
-        return new TransactionListResponse(dtos);
+        return new TransactionListResponse(
+                dtos, results.getNumber(), results.getSize(),
+                results.getTotalElements(), results.getTotalPages(), results.hasNext());
     }
 
     public Transaction upsertFromWebhook(WebhookEventDto event) {
         TransactionType type = TransactionType.valueOf(event.transactionType());
 
         Transaction transaction = repository
-                .findBySourceId(event.sourceId())
+                .findBySourceIdAndTransactionType(event.sourceId(), type)
                 .orElseGet(Transaction::new);
 
         transaction.setTransactionType(type);

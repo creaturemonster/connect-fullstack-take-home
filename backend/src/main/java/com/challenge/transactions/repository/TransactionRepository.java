@@ -1,9 +1,10 @@
 package com.challenge.transactions.repository;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -25,12 +26,15 @@ public interface TransactionRepository extends JpaRepository<Transaction, String
           AND (:toDate IS NULL OR t.fulfilmentDate <= :toDate)
         ORDER BY t.fulfilmentDate DESC, t.id DESC
         """)
-    List<Transaction> findTransactions(
+    Page<Transaction> findTransactions(
             @Param("supplierId") Long supplierId,
             @Param("type") TransactionType type,
             @Param("status") TransactionStatus status,
             @Param("fromDate") LocalDate fromDate,
-            @Param("toDate") LocalDate toDate);
+            @Param("toDate") LocalDate toDate,
+            Pageable pageable);
 
-    Optional<Transaction> findBySourceId(String sourceId);
+    // A sourceId is only unique within its originating system (transaction
+    // type): ORDER "1" and PAYOUT "1" are different transactions.
+    Optional<Transaction> findBySourceIdAndTransactionType(String sourceId, TransactionType transactionType);
 }
